@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>助学金评选投票系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(90deg, #3498db, #2c3e50);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .awards-info {
+            background-color: #f8f9fa;
+            padding: 20px;
+            margin: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #3498db;
+        }
+        
+        .awards-list {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+        
+        .award-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            text-align: center;
+            width: 30%;
+            margin-bottom: 15px;
+            min-width: 200px;
+        }
+        
+        .award-item h3 {
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+        
+        .award-item.national-2 {
+            border-top: 4px solid #e74c3c;
+        }
+        
+        .award-item.national-3 {
+            border-top: 4px solid #3498db;
+        }
+        
+        .award-item.school-1 {
+            border-top: 4px solid #2ecc71;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .section-title {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        
+        .candidates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .candidate-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .candidate-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.12);
+        }
+        
+        .candidate-photo {
+            height: 200px;
+            background-color: #eee;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            color: #7f8c8d;
+        }
+        
+        .candidate-info {
+            padding: 20px;
+        }
+        
+        .candidate-name {
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .ranking-section {
+            background-color: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .ranking-instructions {
+            margin-bottom: 20px;
+            color: #7f8c8d;
+        }
+        
+        .ranking-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .ranking-option {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+            width: calc(50% - 10px);
+            min-width: 300px;
+        }
+        
+        .ranking-option h4 {
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .ranking-select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        .vote-btn {
+            display: block;
+            width: 200px;
+            margin: 30px auto;
+            padding: 15px;
+            background: linear-gradient(90deg, #3498db, #2c3e50);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+        
+        .vote-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(52, 152, 219, 0.6);
+        }
+        
+        .vote-btn:active {
+            transform: translateY(1px);
+        }
+        
+        .results-section {
+            margin-top: 40px;
+            display: none;
+        }
+        
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .result-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+        
+        .result-card h3 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        
+        .winner {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #e74c3c;
+            margin: 10px 0;
+        }
+        
+        .vote-count {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+        }
+        
+        footer {
+            background-color: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+        }
+        
+        .admin-panel {
+            display: none;
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+        }
+        
+        .admin-login {
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .admin-btn {
+            background: linear-gradient(90deg, #e74c3c, #c0392b);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 10px;
+        }
+        
+        .password-input {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin: 10px;
+            width: 200px;
+        }
+        
+        .vote-summary {
+            margin-top: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+        }
+        
+        .vote-summary h3 {
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .vote-summary ul {
+            list-style-type: none;
+        }
+        
+        .vote-summary li {
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        @media (max-width: 768px) {
+            .candidates-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .ranking-option {
+                width: 100%;
+            }
+            
+            .award-item {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>助学金评选投票系统</h1>
+            <p class="subtitle">公平 · 公正 · 公开</p>
+        </header>
+        
+        <div class="awards-info">
+            <h2>奖项设置</h2>
+            <div class="awards-list">
+                <div class="award-item national-2">
+                    <h3>国家二等助学金</h3>
+                    <p>名额：1人</p>
+                </div>
+                <div class="award-item national-3">
+                    <h3>国家三等助学金</h3>
+                    <p>名额：5人</p>
+                </div>
+                <div class="award-item school-1">
+                    <h3>校内一等助学金</h3>
+                    <p>名额：1人</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="content">
+            <section class="candidates-section">
+                <h2 class="section-title">候选人</h2>
+                <div class="candidates-grid">
+                    <div class="candidate-card">
+                        <div class="candidate-photo">杨</div>
+                        <div class="candidate-info">
+                            <h3 class="candidate-name">杨梦</h3>
+                        </div>
+                    </div>
+                    
+                    <div class="candidate-card">
+                        <div class="candidate-photo">杨</div>
+                        <div class="candidate-info">
+                            <h3 class="candidate-name">杨玉珍</h3>
+                        </div>
+                    </div>
+                    
+                    <div class="candidate-card">
+                        <div class="candidate-photo">龙</div>
+                        <div class="candidate-info">
+                            <h3 class="candidate-name">龙雄花</h3>
+                        </div>
+                    </div>
+                    
+                    <div class="candidate-card">
+                        <div class="candidate-photo">黎</div>
+                        <div class="candidate-info">
+                            <h3 class="candidate-name">黎炅</h3>
+                        </div>
+                    </div>
+                    
+                    <div class="candidate-card">
+                        <div class="candidate-photo">瞿</div>
+                        <div class="candidate-info">
+                            <h3 class="candidate-name">瞿星梦</h3>
+                        </div>
+                    </div>
+                    
+                    <div class="candidate-card">
+                        <div class="candidate-photo">陈</div>
+                        <div class="candidate-info">
+                            <h3 class="candidate-name">陈洁</h3>
+                        </div>
+                    </div>
+                    
+                    <div class="candidate-card">
+                        <div class="candidate-photo">杨</div>
+                        <div class="candidate-info">
+                            <h3 class="candidate-name">杨思琴</h3>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section class="ranking-section">
+                <h2 class="section-title">投票环节</h2>
+                <p class="ranking-instructions">请为以下候选人进行排序投票（1为最优先，7为最末位），每人只能获得一个奖项。</p>
+                
+                <div class="ranking-options">
+                    <div class="ranking-option">
+                        <h4>杨梦</h4>
+                        <select class="ranking-select" data-candidate="杨梦">
+                            <option value="">请选择排序</option>
+                            <option value="1">1 (最优先)</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                            <option value="6">6</option>
+                            <option value="7">7</option>
+                        </select>
+                    </div>
+                    
+                    <div class="ranking-option">
+                        <h4>杨玉珍</h4>
+                        <select class="ranking-select" data-candidate="杨玉珍">
+                            <option value="">请选择排序</option>
+                            <option value="1">1 (最优先)</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                            <option value="6">6</option>
+                            <option value="7">7</option>
+                        </select>
+                    </div>
+                    
+                    <div class="ranking-option">
+                        <h4>龙雄花</h4>
+                        <select class="ranking-select" data-candidate="龙雄花">
+                            <option value="">请选择排序</option>
+                            <option value="1">1 (最优先)</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                            <option value="6">6</option>
+                            <option value="7">7</option>
+                        </select>
+                    </div>
+                    
+                    <div class="ranking-option">
+                        <h4>黎炅</h4>
+                        <select class="ranking-select" data-candidate="黎炅">
+                            <option value="">请选择排序</option>
+                            <option value="1">1 (最优先)</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                            <option value="6">6</option>
+                            <option value="7">7</option>
+                        </select>
+                    </div>
+                    
+                    <div class="ranking-option">
+                        <h4>瞿星梦</h4>
+                        <select class="ranking-select" data-candidate="瞿星梦">
+                            <option value="">请选择排序</option>
+                            <option value="1">1 (最优先)</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                            <option value="6">6</option>
+                            <option value="7">7</option>
+                        </select>
+                    </div>
+                    
+                    <div class="ranking-option">
+                        <h4>陈洁</h4>
+                        <select class="ranking-select" data-candidate="陈洁">
+                            <option value="">请选择排序</option>
+                            <option value="1">1 (最优先)</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                            <option value="6">6</option>
+                            <option value="7">7</option>
+                        </select>
+                    </div>
+                    
+                    <div class="ranking-option">
+                        <h4>杨思琴</h4>
+                        <select class="ranking-select" data-candidate="杨思琴">
+                            <option value="">请选择排序</option>
+                            <option value="1">1 (最优先)</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                            <option value="6">6</option>
+                            <option value="7">7</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <button class="vote-btn" id="submitVote">提交投票</button>
+            </section>
+            
+            <div class="admin-login">
+                <button class="admin-btn" id="showAdminLogin">管理员登录</button>
+                <div id="adminLoginForm" style="display: none;">
+                    <input type="password" class="password-input" id="adminPassword" placeholder="请输入管理员密码">
+                    <button class="admin-btn" id="loginAdmin">登录</button>
+                </div>
+            </div>
+            
+            <div class="admin-panel" id="adminPanel">
+                <h2 class="section-title">管理员面板</h2>
+                
+                <div class="vote-summary">
+                    <h3>投票统计</h3>
+                    <p>总投票数：<span id="totalVotes">0</span></p>
+                    
+                    <h4>第一选择统计（国家二等助学金评选依据）</h4>
+                    <ul id="firstChoiceStats"></ul>
+                    
+                    <h4>完整投票记录</h4>
+                    <div id="allVotesList"></div>
+                </div>
+                
+                <div class="results-section" id="resultsSection">
+                    <h2 class="section-title">投票结果</h2>
+                    <div class="results-grid">
+                        <div class="result-card">
+                            <h3>国家二等助学金</h3>
+                            <div class="winner" id="national2Winner">-</div>
+                        </div>
+                        
+                        <div class="result-card">
+                            <h3>国家三等助学金</h3>
+                            <div id="national3Winners"></div>
+                        </div>
+                        
+                        <div class="result-card">
+                            <h3>校内一等助学金</h3>
+                            <div class="winner" id="school1Winner">-</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="admin-btn" id="calculateResults">计算最终结果</button>
+                <button class="admin-btn" id="resetVotes">重置所有投票</button>
+            </div>
+        </div>
+        
+        <footer>
+            <p>助学金评选投票系统 &copy; 2023 | 设计原则：公平、公正、公开</p>
+        </footer>
+    </div>
+
+    <script>
+        // 初始化投票数据
+        let votes = JSON.parse(localStorage.getItem('scholarshipVotes')) || [];
+        const candidates = ["杨梦", "杨玉珍", "龙雄花", "黎炅", "瞿星梦", "陈洁", "杨思琴"];
+        const adminPassword = "admin123"; // 实际应用中应使用更安全的密码
+        
+        // 提交投票
+        document.getElementById('submitVote').addEventListener('click', function() {
+            const selects = document.querySelectorAll('.ranking-select');
+            const selectedValues = [];
+            const vote = {};
+            let isValid = true;
+            
+            // 验证是否所有候选人都已排序
+            selects.forEach(select => {
+                if (!select.value) {
+                    isValid = false;
+                } else {
+                    if (selectedValues.includes(select.value)) {
+                        isValid = false;
+                    }
+                    selectedValues.push(select.value);
+                    vote[select.dataset.candidate] = parseInt(select.value);
+                }
+            });
+            
+            if (!isValid) {
+                alert('请为所有候选人分配唯一的排序（1-7）！');
+                return;
+            }
+            
+            // 保存投票
+            votes.push(vote);
+            localStorage.setItem('scholarshipVotes', JSON.stringify(votes));
+            
+            // 清空表单
+            selects.forEach(select => {
+                select.value = '';
+            });
+            
+            alert('投票提交成功！感谢您的参与。');
+        });
+        
+        // 管理员登录
+        document.getElementById('showAdminLogin').addEventListener('click', function() {
+            document.getElementById('adminLoginForm').style.display = 'block';
+        });
+        
+        document.getElementById('loginAdmin').addEventListener('click', function() {
+            const password = document.getElementById('adminPassword').value;
+            if (password === adminPassword) {
+                document.getElementById('adminPanel').style.display = 'block';
+                document.getElementById('adminLoginForm').style.display = 'none';
+                updateAdminPanel();
+            } else {
+                alert('密码错误！');
+            }
+        });
+        
+        // 更新管理员面板
+        function updateAdminPanel() {
+            document.getElementById('totalVotes').textContent = votes.length;
+            
+            // 统计第一选择
+            const firstChoiceStats = {};
+            candidates.forEach(candidate => {
+                firstChoiceStats[candidate] = 0;
+            });
+            
+            votes.forEach(vote => {
+                // 找出每个投票中的第一选择
+                let firstChoice = null;
+                let minRank = 8;
+                
+                for (const candidate in vote) {
+                    if (vote[candidate] < minRank) {
+                        minRank = vote[candidate];
+                        firstChoice = candidate;
+                    }
+                }
+                
+                if (firstChoice) {
+                    firstChoiceStats[firstChoice]++;
+                }
+            });
+            
+            // 显示第一选择统计
+            const firstChoiceStatsElement = document.getElementById('firstChoiceStats');
+            firstChoiceStatsElement.innerHTML = '';
+            
+            for (const candidate in firstChoiceStats) {
+                const li = document.createElement('li');
+                li.textContent = `${candidate}: ${firstChoiceStats[candidate]}票`;
+                firstChoiceStatsElement.appendChild(li);
+            }
+            
+            // 显示所有投票记录
+            const allVotesList = document.getElementById('allVotesList');
+            allVotesList.innerHTML = '';
+            
+            votes.forEach((vote, index) => {
+                const voteDiv = document.createElement('div');
+                voteDiv.style.padding = '10px';
+                voteDiv.style.borderBottom = '1px solid #eee';
+                voteDiv.innerHTML = `<strong>投票 ${index + 1}:</strong> ${JSON.stringify(vote)}`;
+                allVotesList.appendChild(voteDiv);
+            });
+        }
+        
+        // 计算最终结果
+        document.getElementById('calculateResults').addEventListener('click', function() {
+            if (votes.length === 0) {
+                alert('暂无投票数据！');
+                return;
+            }
+            
+            // 计算每个候选人的平均排名
+            const candidateRanks = {};
+            candidates.forEach(candidate => {
+                candidateRanks[candidate] = [];
+            });
+            
+            votes.forEach(vote => {
+                for (const candidate in vote) {
+                    candidateRanks[candidate].push(vote[candidate]);
+                }
+            });
+            
+            // 计算平均排名
+            const candidateAvgRanks = {};
+            for (const candidate in candidateRanks) {
+                const sum = candidateRanks[candidate].reduce((a, b) => a + b, 0);
+                candidateAvgRanks[candidate] = sum / candidateRanks[candidate].length;
+            }
+            
+            // 按平均排名排序
+            const sortedCandidates = Object.keys(candidateAvgRanks).sort(
+                (a, b) => candidateAvgRanks[a] - candidateAvgRanks[b]
+            );
+            
+            // 分配奖项
+            const national2Winner = sortedCandidates[0];
+            const national3Winners = sortedCandidates.slice(1, 6);
+            const school1Winner = sortedCandidates[6];
+            
+            // 显示结果
+            document.getElementById('national2Winner').textContent = national2Winner;
+            
+            const national3WinnersElement = document.getElementById('national3Winners');
+            national3WinnersElement.innerHTML = '';
+            national3Winners.forEach(winner => {
+                const div = document.createElement('div');
+                div.className = 'winner';
+                div.textContent = winner;
+                national3WinnersElement.appendChild(div);
+            });
+            
+            document.getElementById('school1Winner').textContent = school1Winner;
+            
+            document.getElementById('resultsSection').style.display = 'block';
+        });
+        
+        // 重置投票
+        document.getElementById('resetVotes').addEventListener('click', function() {
+            if (confirm('确定要重置所有投票数据吗？此操作不可撤销！')) {
+                votes = [];
+                localStorage.setItem('scholarshipVotes', JSON.stringify(votes));
+                updateAdminPanel();
+                document.getElementById('resultsSection').style.display = 'none';
+                alert('所有投票数据已重置！');
+            }
+        });
+    </script>
+</body>
+</html>
